@@ -25,7 +25,12 @@ function compute() {
     "Install a silent check valve above the basin to prevent short-cycling.",
     `12V ${ah}Ah deep-cycle battery yields ~${runtime} hrs intermittent storm runtime (50% DoD).`
   ];
-  $("oNotes").innerHTML = notes.map((n) => `<li>${n}</li>`).join("");
+  const noteList = $("oNotes");
+  noteList.replaceChildren(...notes.map((n) => {
+    const li = document.createElement("li");
+    li.textContent = n;
+    return li;
+  }));
   return `Sump Pump Sizing: ${reqGph} GPH @ ${tdh} ft TDH | ${hp} | 12V ${ah}Ah Backup: ~${runtime} hrs`;
 }
 
