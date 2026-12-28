@@ -1,30 +1,41 @@
-function calcSumpPump({ inflowGpm, verticalLiftFt, horizontalRunFt, elbows, batteryAh }) {
-  const frictionHeadFt = (horizontalRunFt / 10) * 0.4 + elbows * 0.5;
-  const totalHeadFt = Number((verticalLiftFt + frictionHeadFt).toFixed(1));
-  const requiredGph = Math.ceil(inflowGpm * 60 * 1.25);
-  let hp = "1/3 HP submersible", ratedGph = 2600;
-  if (requiredGph > 3800 || totalHeadFt > 16) { hp = "3/4 HP or 1 HP cast-iron submersible"; ratedGph = 4800; }
-  else if (requiredGph > 2200 || totalHeadFt > 11) { hp = "1/2 HP cast-iron submersible"; ratedGph = 3600; }
-  // Backup pump draws ~10A average on 12V DC at 50% duty cycle during heavy rain
-  const usableAh = batteryAh * 0.75;
-  const continuousHrs = usableAh / 11;
-  const dutyCycle = Math.min(0.95, Math.max(0.15, (inflowGpm * 60) / 1400));
-  const backupRuntimeHrs = Number((continuousHrs / dutyCycle).toFixed(1));
-  return { totalHeadFt, requiredGph, recommendedHp: hp, ratedGph, backupRuntimeHrs };
+const $ = (id) => document.getElementById(id);
+
+function compute() {
+  const gpm = Math.max(1, Math.min(120, Number($("gpm").value) || 15));
+  const lift = Math.max(1, Math.min(40, Number($("lift").value) || 8));
+  const horiz = Math.max(0, Math.min(200, Number($("horiz").value) || 0));
+  const elbows = Math.max(0, Math.min(12, Math.round(Number($("elbows").value) || 0)));
+  const ah = Math.max(20, Math.min(400, Number($("ah").value) || 100));
+
+  const tdh = Number((lift + horiz / 10 + elbows).toFixed(1));
+  const reqGph = Math.ceil(gpm * 60 * 1.25);
+  const hp = reqGph <= 2200 && tdh <= 12 ? "1/3 HP Cast-Iron Submersible"
+    : reqGph <= 3400 && tdh <= 16 ? "1/2 HP Cast-Iron Submersible"
+    : reqGph <= 4800 && tdh <= 20 ? "3/4 HP Heavy-Duty Submersible"
+    : "1 HP High-Head / Dual-Pump System";
+  const runtime = Number(((ah * 0.5) / (10.5 * 0.35)).toFixed(1));
+
+  $("oHp").textContent = hp;
+  $("oGph").textContent = reqGph.toLocaleString() + " GPH";
+  $("oTdh").textContent = tdh + " ft TDH";
+  $("oRun").textContent = "~" + runtime + " hrs";
+
+  const notes = [
+    `Match a pump curve delivering >= ${reqGph.toLocaleString()} GPH at ${tdh} ft head.`,
+    "Install a silent check valve above the basin to prevent short-cycling.",
+    `12V ${ah}Ah deep-cycle battery yields ~${runtime} hrs intermittent storm runtime (50% DoD).`
+  ];
+  $("oNotes").innerHTML = notes.map((n) => `<li>${n}</li>`).join("");
+  return `Sump Pump Sizing: ${reqGph} GPH @ ${tdh} ft TDH | ${hp} | 12V ${ah}Ah Backup: ~${runtime} hrs`;
 }
 
-function u() {
-  const r = calcSumpPump({
-    inflowGpm: Number(document.getElementById("inflow").value) || 10,
-    verticalLiftFt: Number(document.getElementById("lift").value) || 8,
-    horizontalRunFt: Number(document.getElementById("horiz").value) || 15,
-    elbows: Number(document.getElementById("elbows").value) || 2,
-    batteryAh: Number(document.getElementById("ah").value) || 100
-  });
-  document.getElementById("gph").textContent = r.requiredGph.toLocaleString() + " GPH";
-  document.getElementById("tdh").textContent = r.totalHeadFt + " ft";
-  document.getElementById("rt").textContent = r.backupRuntimeHrs + " hrs";
-  document.getElementById("hp").textContent = r.recommendedHp;
-}
-["inflow","lift","horiz","elbows","ah"].forEach(id => document.getElementById(id).addEventListener("input", u));
-u();
+document.querySelectorAll("input").forEach((el) => el.addEventListener("input", compute));
+document.querySelectorAll(".presets button").forEach((b) => b.addEventListener("click", () => {
+  const [g, l, h, e, a] = b.dataset.p.split(",");
+  $("gpm").value = g; $("lift").value = l; $("horiz").value = h; $("elbows").value = e; $("ah").value = a;
+  compute();
+}));
+$("copyBtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(compute()); $("copyBtn").textContent = "Copied!"; setTimeout(() => ($("copyBtn").textContent = "Copy Sizing Summary"), 1500); } catch {}
+});
+compute();

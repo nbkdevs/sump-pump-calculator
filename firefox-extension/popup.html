@@ -1,34 +1,58 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Sump Pump Capacity Calculator</title>
 <style>
-  body { width:340px; margin:0; font-family:system-ui,sans-serif; background:#f4f8f9; color:#162c38; }
-  .hdr { background:#162c38; color:#f4f8f9; padding:12px 14px; border-bottom:3px solid #0d9488; }
-  .hdr h1 { margin:0; font-size:15px; }
-  .wrap { padding:12px 14px; }
-  .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  label { display:block; font-size:11px; font-weight:600; margin:7px 0 3px; color:#526975; }
-  input { width:100%; padding:6px 8px; border:1px solid #bfd3da; border-radius:6px; font-size:13px; box-sizing:border-box; }
-  .res { margin-top:12px; background:#fff; border:1px solid #d8e6ea; border-radius:8px; padding:10px; font-size:13px; }
-  .big { font-size:22px; font-weight:800; color:#0f766e; }
-  .disc { font-size:10px; color:#526975; margin-top:8px; }
-</style></head><body>
-  <div class="hdr"><h1>Sump Pump Capacity Calculator</h1></div>
+  * { box-sizing: border-box; }
+  body { width: 380px; margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: #f4f8f9; color: #162c38; }
+  .hdr { background: #162c38; color: #f4f8f9; padding: 13px 16px; border-bottom: 3px solid #0d9488; }
+  .hdr h1 { margin: 0; font-size: 16px; }
+  .hdr p { margin: 3px 0 0; font-size: 11px; color: #cbd5e1; }
+  .wrap { padding: 12px 14px 14px; }
+  .presets { display: flex; gap: 6px; margin-bottom: 10px; }
+  .presets button { flex: 1; padding: 5px; font-size: 11px; font-weight: 600; border: 1px solid #bfd3da; border-radius: 6px; background: #fff; cursor: pointer; }
+  .presets button:hover { border-color: #0d9488; background: #f0fdfa; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  label { display: block; font-size: 11px; font-weight: 600; color: #526975; margin-bottom: 3px; }
+  input { width: 100%; padding: 6px 8px; border: 1px solid #bfd3da; border-radius: 6px; font-size: 13px; background: #fff; }
+  .card { background: #fff; border: 1.5px solid #0d9488; border-radius: 10px; padding: 11px 12px; margin-top: 11px; }
+  .hp { font-size: 16px; font-weight: 800; color: #0f766e; margin-bottom: 8px; }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; font-size: 11px; }
+  .metrics div { background: #f0fdfa; padding: 6px; border-radius: 6px; }
+  .metrics strong { display: block; font-size: 13px; color: #0f172a; }
+  .notes { background: #fff; border: 1px solid #dbe7eb; border-radius: 10px; padding: 9px 12px; margin-top: 9px; font-size: 11.5px; }
+  .notes ul { margin: 0; padding-left: 16px; }
+  .notes li { margin-bottom: 4px; line-height: 1.35; }
+  .btn { width: 100%; margin-top: 10px; padding: 8px; border: none; border-radius: 7px; background: #0d9488; color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; }
+  .disc { font-size: 10px; color: #64748b; margin-top: 8px; line-height: 1.35; }
+</style></head>
+<body>
+  <div class="hdr">
+    <h1>Sump Pump Capacity Calculator</h1>
+    <p>Offline GPH, total dynamic head &amp; 12V battery backup sizer</p>
+  </div>
   <div class="wrap">
-    <div class="row">
-      <div><label for="inflow">Inflow (GPM)</label><input id="inflow" type="number" value="28" /></div>
-      <div><label for="lift">Vertical Lift (ft)</label><input id="lift" type="number" value="9" /></div>
+    <div class="presets">
+      <button type="button" data-p="15,8,12,2,75">Light Seepage</button>
+      <button type="button" data-p="32,10,25,3,100">Heavy Storm</button>
+      <button type="button" data-p="50,12,35,4,150">High Table</button>
     </div>
-    <div class="row">
-      <div><label for="horiz">Horiz. Run (ft)</label><input id="horiz" type="number" value="25" /></div>
-      <div><label for="elbows">Elbows</label><input id="elbows" type="number" value="3" /></div>
+    <div class="grid">
+      <div><label for="gpm">Peak Inflow (GPM)</label><input id="gpm" type="number" min="1" max="120" value="32"></div>
+      <div><label for="lift">Vertical Lift (ft)</label><input id="lift" type="number" min="1" max="40" value="10"></div>
+      <div><label for="horiz">Horizontal Run (ft)</label><input id="horiz" type="number" min="0" max="200" value="25"></div>
+      <div><label for="elbows">90° Elbows</label><input id="elbows" type="number" min="0" max="12" value="3"></div>
+      <div style="grid-column:1 / -1"><label for="ah">12V Backup Battery Capacity (Ah)</label><input id="ah" type="number" min="20" max="400" value="100"></div>
     </div>
-    <label for="ah">12V Backup Battery (Ah)</label><input id="ah" type="number" value="100" />
-    <div class="res">
-      <div class="big" id="gph">--</div>
-      <div>Total Head: <strong id="tdh">--</strong> · Backup: <strong id="rt">--</strong></div>
-      <div style="margin-top:6px;">Tier: <strong id="hp">--</strong></div>
-      <div class="disc">General planning estimate only; not a substitute for an on-site professional inspection.</div>
+    <div class="card">
+      <div class="hp" id="oHp">—</div>
+      <div class="metrics">
+        <div>Required GPH<strong id="oGph">—</strong></div>
+        <div>Total Head<strong id="oTdh">—</strong></div>
+        <div>Backup Runtime<strong id="oRun">—</strong></div>
+      </div>
     </div>
+    <div class="notes"><ul id="oNotes"></ul></div>
+    <button type="button" class="btn" id="copyBtn">Copy Sizing Summary</button>
+    <div class="disc">Informational sizing estimate only. Runs 100% offline with zero permissions. Verify manufacturer pump curves before purchase.</div>
   </div>
   <script src="popup.js"></script>
 </body></html>

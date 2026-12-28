@@ -2,14 +2,15 @@
   "manifest_version": 3,
   "name": "Sump Pump Capacity Calculator",
   "version": "1.0.0",
-  "description": "Compute required sump pump GPH, total dynamic head, horsepower tier, and 12V battery backup runtime offline.",
-  "permissions": [],
-  "icons": {
-    "16": "icons/icon-16.png",
-    "48": "icons/icon-48.png",
-    "128": "icons/icon-128.png"
+  "description": "Compute required sump pump GPH with storm margin, total dynamic head, horsepower tier, and 12V battery backup runtime offline.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "sump-pump-calculator@waterdamagetowson.com",
+      "strict_min_version": "109.0"
+    }
   },
   "action": {
+    "default_title": "Sump Pump Capacity Calculator",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",
@@ -17,15 +18,10 @@
       "128": "icons/icon-128.png"
     }
   },
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "sump-pump-calculator@waterdamagetowson.com",
-      "strict_min_version": "109.0",
-      "data_collection_permissions": {
-        "required": [
-          "none"
-        ]
-      }
-    }
-  }
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": []
 }
