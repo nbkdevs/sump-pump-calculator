@@ -9,7 +9,7 @@ class SumpPumpApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Sump Pump Capacity Calculator',
+      title: 'Basement Sump Sizing',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0D9488)), useMaterial3: true),
       home: const SumpHome(),
@@ -52,7 +52,7 @@ class _SumpHomeState extends State<SumpHome> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sump Pump Capacity Calculator'),
+        title: const Text('Basement Sump Sizing'),
         backgroundColor: const Color(0xFF162C38),
         foregroundColor: Colors.white,
       ),

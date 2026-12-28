@@ -13,7 +13,7 @@ void main() {
 
   testWidgets('renders sump calculator and handles preset tap', (tester) async {
     await tester.pumpWidget(const SumpPumpApp());
-    expect(find.text('Sump Pump Capacity Calculator'), findsOneWidget);
+    expect(find.text('Basement Sump Sizing'), findsOneWidget);
     await tester.tap(find.text('High Water Table'));
     await tester.pump();
     expect(find.textContaining('3/4 HP'), findsOneWidget);
