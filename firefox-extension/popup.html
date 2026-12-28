@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Sump Pump Capacity Calculator</title>
+<style>
+  body { width:340px; margin:0; font-family:system-ui,sans-serif; background:#f4f8f9; color:#162c38; }
+  .hdr { background:#162c38; color:#f4f8f9; padding:12px 14px; border-bottom:3px solid #0d9488; }
+  .hdr h1 { margin:0; font-size:15px; }
+  .wrap { padding:12px 14px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  label { display:block; font-size:11px; font-weight:600; margin:7px 0 3px; color:#526975; }
+  input { width:100%; padding:6px 8px; border:1px solid #bfd3da; border-radius:6px; font-size:13px; box-sizing:border-box; }
+  .res { margin-top:12px; background:#fff; border:1px solid #d8e6ea; border-radius:8px; padding:10px; font-size:13px; }
+  .big { font-size:22px; font-weight:800; color:#0f766e; }
+  .disc { font-size:10px; color:#526975; margin-top:8px; }
+</style></head><body>
+  <div class="hdr"><h1>Sump Pump Capacity Calculator</h1></div>
+  <div class="wrap">
+    <div class="row">
+      <div><label for="inflow">Inflow (GPM)</label><input id="inflow" type="number" value="28" /></div>
+      <div><label for="lift">Vertical Lift (ft)</label><input id="lift" type="number" value="9" /></div>
+    </div>
+    <div class="row">
+      <div><label for="horiz">Horiz. Run (ft)</label><input id="horiz" type="number" value="25" /></div>
+      <div><label for="elbows">Elbows</label><input id="elbows" type="number" value="3" /></div>
+    </div>
+    <label for="ah">12V Backup Battery (Ah)</label><input id="ah" type="number" value="100" />
+    <div class="res">
+      <div class="big" id="gph">--</div>
+      <div>Total Head: <strong id="tdh">--</strong> · Backup: <strong id="rt">--</strong></div>
+      <div style="margin-top:6px;">Tier: <strong id="hp">--</strong></div>
+      <div class="disc">General planning estimate only; not a substitute for an on-site professional inspection.</div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body></html>

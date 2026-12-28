@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sump Pump Capacity Calculator</title>
+  <style>
+    :root { --bg:#f4f8f9; --card:#ffffff; --ink:#162c38; --muted:#526975; --accent:#0d9488; --border:#d8e6ea; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+    header { background:var(--ink); color:#f4f8f9; padding:22px 28px; border-bottom:4px solid var(--accent); }
+    header h1 { margin:0; font-size:24px; }
+    header p { margin:6px 0 0; color:#b8d1db; font-size:14px; }
+    main { max-width:960px; margin:24px auto; padding:0 20px 36px; display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; box-shadow:0 4px 16px rgba(22,44,56,.06); }
+    label { display:block; font-size:13px; font-weight:600; margin:12px 0 5px; }
+    input { width:100%; padding:10px 12px; border:1px solid #bfd3da; border-radius:8px; font-size:15px; }
+    .hero { background:#eef7f6; border:1px solid #b5dfd9; border-radius:12px; padding:16px; text-align:center; margin-bottom:14px; }
+    .hero strong { display:block; font-size:36px; color:#0f766e; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .box { background:#f8fbfc; border:1px solid #d8e6ea; border-radius:10px; padding:12px; }
+    .box span { display:block; font-size:12px; color:var(--muted); }
+    .box strong { font-size:18px; }
+    .note { margin-top:14px; padding:12px; background:#f0fdfa; border-left:4px solid var(--accent); border-radius:6px; font-size:13px; }
+    footer { max-width:960px; margin:0 auto; padding:0 20px 28px; font-size:12px; color:var(--muted); }
+    footer a { color:#0f766e; }
+    @media (max-width:740px) { main { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sump Pump Capacity Calculator</h1>
+    <p>Calculate total dynamic head, required pump GPH with 25% storm margin, HP class, and 12V battery backup runtime.</p>
+  </header>
+  <main>
+    <section class="card">
+      <h2 style="margin-top:0;font-size:17px;">Pit &amp; Discharge Plumbing</h2>
+      <label for="inflow">Peak Storm Inflow (GPM)</label><input id="inflow" type="number" min="2" max="90" value="28" />
+      <label for="lift">Vertical Lift to Discharge (ft)</label><input id="lift" type="number" min="3" max="30" value="9" />
+      <label for="horiz">Horizontal Discharge Run (ft)</label><input id="horiz" type="number" min="0" max="150" value="25" />
+      <label for="elbows">90° Elbows &amp; Check Valve Count</label><input id="elbows" type="number" min="0" max="10" value="3" />
+      <label for="ah">12V Backup Battery Capacity (Ah)</label><input id="ah" type="number" min="35" max="200" value="100" />
+    </section>
+    <section class="card">
+      <h2 style="margin-top:0;font-size:17px;">Sizing Results</h2>
+      <div class="hero"><span>Required Pump Capacity (at TDH)</span><strong id="gph">--</strong></div>
+      <div class="grid">
+        <div class="box"><span>Total Dynamic Head</span><strong id="tdh">--</strong></div>
+        <div class="box"><span>Backup Runtime (est.)</span><strong id="rt">--</strong></div>
+      </div>
+      <div class="note">Recommended Tier: <strong id="hp">--</strong></div>
+      <p style="font-size:12px;color:#526975;margin-top:14px;">Calculations and recovery schedules are general homeowner planning estimates only. They are not a substitute for an on-site professional inspection, make no health claims, and do not guarantee insurance coverage.</p>
+    </section>
+  </main>
+  <footer>
+    Built for <a href="https://waterdamagetowson.com/">water damage restoration Towson</a> ·
+    <a href="https://github.com/nbkdevs/sump-pump-calculator">GitHub Source</a> ·
+    <a href="https://github.com/nbkdevs/basement-moisture-calculator">Basement Moisture Calculator</a>
+  </footer>
+  <script>
+  
+function calcSumpPump({ inflowGpm, verticalLiftFt, horizontalRunFt, elbows, batteryAh }) {
+  const frictionHeadFt = (horizontalRunFt / 10) * 0.4 + elbows * 0.5;
+  const totalHeadFt = Number((verticalLiftFt + frictionHeadFt).toFixed(1));
+  const requiredGph = Math.ceil(inflowGpm * 60 * 1.25);
+  let hp = "1/3 HP submersible", ratedGph = 2600;
+  if (requiredGph > 3800 || totalHeadFt > 16) { hp = "3/4 HP or 1 HP cast-iron submersible"; ratedGph = 4800; }
+  else if (requiredGph > 2200 || totalHeadFt > 11) { hp = "1/2 HP cast-iron submersible"; ratedGph = 3600; }
+  // Backup pump draws ~10A average on 12V DC at 50% duty cycle during heavy rain
+  const usableAh = batteryAh * 0.75;
+  const continuousHrs = usableAh / 11;
+  const dutyCycle = Math.min(0.95, Math.max(0.15, (inflowGpm * 60) / 1400));
+  const backupRuntimeHrs = Number((continuousHrs / dutyCycle).toFixed(1));
+  return { totalHeadFt, requiredGph, recommendedHp: hp, ratedGph, backupRuntimeHrs };
+}
+
+  function update() {
+    const r = calcSumpPump({
+      inflowGpm: Number(document.getElementById("inflow").value) || 10,
+      verticalLiftFt: Number(document.getElementById("lift").value) || 8,
+      horizontalRunFt: Number(document.getElementById("horiz").value) || 15,
+      elbows: Number(document.getElementById("elbows").value) || 2,
+      batteryAh: Number(document.getElementById("ah").value) || 100
+    });
+    document.getElementById("gph").textContent = r.requiredGph.toLocaleString() + " GPH";
+    document.getElementById("tdh").textContent = r.totalHeadFt + " ft";
+    document.getElementById("rt").textContent = r.backupRuntimeHrs + " hrs";
+    document.getElementById("hp").textContent = r.recommendedHp;
+  }
+  ["inflow","lift","horiz","elbows","ah"].forEach(id => document.getElementById(id).addEventListener("input", update));
+  update();
+  </script>
+</body>
+</html>
